@@ -21,13 +21,20 @@ cp build/nms-dsx-helper.exe "$STAGE/nms-dsx-helper.exe"
 cp NMSDualSense.ini "$STAGE/NMSDualSense.ini"
 cp README.md LICENSE "$STAGE/"
 
-python - "$STAGE" "$OUT" <<'PY'
+# Source zip for Nexus Mods: it quarantines archives with Windows executables.
+SRC_STAGE="$DIST/$NAME-source"
+SRC_OUT="$DIST/$NAME-source.zip"
+rm -rf "$SRC_STAGE"
+mkdir -p "$SRC_STAGE"
+cp main.cpp dsxhelper.c dsx_queue.h xinput9_1_0.def NMSDualSense.ini README.md LICENSE "$SRC_STAGE/"
+
+python - "$STAGE" "$OUT" "$SRC_STAGE" "$SRC_OUT" <<'PY'
 import os, sys, zipfile
-stage, out = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-    for root, _, files in os.walk(stage):
-        for f in sorted(files):
-            full = os.path.join(root, f)
-            z.write(full, os.path.relpath(full, stage))
-print("built", out)
+for stage, out in zip(sys.argv[1::2], sys.argv[2::2]):
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for root, _, files in os.walk(stage):
+            for f in sorted(files):
+                full = os.path.join(root, f)
+                z.write(full, os.path.relpath(full, stage))
+    print("built", out)
 PY
