@@ -1,6 +1,5 @@
 name: Bug report
 description: The mod does not work, a log shows an error, or an effect is wrong.
-title: ""
 body:
   - type: markdown
     attributes:
