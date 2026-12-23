@@ -117,6 +117,57 @@ example: `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
   sets them (tools, vehicles, jetpack, and so on). The mod does not invent
   effects on trigger pressure.
 
+## Contributing
+
+Bug reports, fixes and support for other game builds are welcome. Open an issue
+before a larger change, so the approach stays in one line.
+
+### Report a bug or a mod that does not work
+
+Open an issue with the **Bug report** template. Send logs as text or files, not
+screenshots, and send both from the **same game session**:
+
+- `Binaries\nms-dsx.log` (in the game folder, next to `NMS.exe`)
+- `%LOCALAPPDATA%\nms-dsxhelper.log`
+
+Before you start:
+
+1. Close the game and delete both log files.
+2. In `NMSDualSense.ini` set `LogTelemetry=1` and `OwnOutput=0`.
+3. Start DSX (**Settings → Networking → Mod System** on, **PS4** profile, not
+   PS5), then the game.
+4. Play 2-3 minutes: use the multi-tool, a ship, a vehicle, take damage.
+5. Close the game and send both logs with the issue. Say the game version and
+   store (GOG, Xbox app, ...), mod version, DSX version, controller model and
+   what you already tried.
+
+The [Verify](#verify) section lists the lines a healthy session shows.
+
+### Build and test
+
+```bash
+./build.sh              # -> build/XINPUT9_1_0.dll and build/nms-dsx-helper.exe
+./package.sh 0.1.0      # -> dist/nms-dsx-0.1.0.zip (release and source)
+```
+
+Needs MinGW-w64 (`x86_64-w64-mingw32-g++` and `x86_64-w64-mingw32-gcc`), for
+example: `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
+
+There is no automated test suite: the only end-to-end check is a game session
+with DSX, the logs, and the DSX **Settings → Networking** live feed.
+
+### Pull requests
+
+- One change per pull request. Say what it changes and why.
+- Hooks in `main.cpp` check their 5-byte prologue before patching. Keep that
+  rule: on a new game build an unknown prologue must log and skip, never patch
+  blindly.
+- Play the change in game with DSX and send the logs from that session.
+- New tunables go in the `NMSDualSense.ini` comments, the built-in defaults and
+  the Settings section of this README.
+- Keep the code, comments and docs in English.
+- Contributions are MIT-licensed, like this project.
+
 ## Credits
 
 - Trigger effect documentation: Nielk1 / Steam Input API headers.

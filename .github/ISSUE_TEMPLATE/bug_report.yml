@@ -1,0 +1,73 @@
+name: Bug report
+description: The mod does not work, a log shows an error, or an effect is wrong.
+title: ""
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Send logs as text or files, not screenshots. Send both logs from the **same game session**. The README **Verify** section lists the lines a healthy session shows.
+  - type: input
+    id: game
+    attributes:
+      label: Game version and store
+      description: 'GOG or Microsoft Store / Xbox app (this mod is for non-Steam versions). If you know the version or size of NMS.exe, add it here.'
+    validations:
+      required: true
+  - type: input
+    id: mod_version
+    attributes:
+      label: Mod version
+      description: 'From the release zip, for example 0.1.0.'
+    validations:
+      required: true
+  - type: input
+    id: dsx
+    attributes:
+      label: DSX version
+      description: 'Shown in DSX. 3.2 or newer is required.'
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller
+      options:
+        - DualSense
+        - DualSense Edge
+        - DualShock 4
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: 'What you expected and what you saw. Name the tool, ship, vehicle or action.'
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Close the game and delete both logs first, set `LogTelemetry=1` and `OwnOutput=0` in `Binaries\NMSDualSense.ini`, start DSX and the game, play 2-3 minutes (multi-tool, ship, vehicle, damage), close the game, then send both files:
+
+        - `Binaries\nms-dsx.log` (next to `NMS.exe`)
+        - `%LOCALAPPDATA%\nms-dsxhelper.log`
+
+        Paste the text or drag the files here.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: DSX is 3.2 or newer and it is running.
+          required: true
+        - label: In DSX, Settings > Networking > Mod System is on (or Incoming UDP is on).
+          required: true
+        - label: In DSX I use the PS4 profile for No Man's Sky, not a PS5 profile.
+          required: true
+        - label: '`XINPUT9_1_0.dll`, `nms-dsx-helper.exe` and `NMSDualSense.ini` are in `Binaries`, next to `NMS.exe`.'
+        - label: I deleted the old logs before the session and set LogTelemetry=1.
