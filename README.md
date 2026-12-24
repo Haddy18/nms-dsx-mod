@@ -26,6 +26,11 @@ the rumble to the DualSense. No Steam Input and no direct HID access are needed.
 The colours and deadzone are in `NMSDualSense.ini`. The mod reads the file
 when the game starts.
 
+> **Store support:** this mod is only implemented for the **non-Steam**
+> versions of the game (GOG, Microsoft Store / Xbox app). The **Steam**
+> version is not supported yet; see
+> [#1](https://github.com/Haddy18/nms-dsx-mod/issues/1).
+
 ## Requirements
 
 - No Man's Sky on PC, non-Steam version (`Binaries\NMS.exe`), up to date.
