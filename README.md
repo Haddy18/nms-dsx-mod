@@ -7,50 +7,44 @@ the non-Steam versions of the game, through
 [DSX](https://store.steampowered.com/app/1812620/DSX/).
 
 The game computes the controller effect state on every PC version, but only the
-Steam build sends the trigger effects (through Steam Input). This mod reads the
-same state in the non-Steam builds and forwards it to DSX, so the triggers,
-haptics and rumble come from the real game effects, as on Steam.
+Steam build sends the trigger effects. This mod reads the same state in the
+non-Steam builds and forwards it to DSX, so the triggers, haptics and rumble
+come from the real game effects.
 
-The game can then use the PS4 profile in DSX, and DSX applies the triggers and
-the rumble to the DualSense. No Steam Input and no direct HID access are needed.
+> **Store support:** only the **non-Steam** versions (GOG, Microsoft Store /
+> Xbox app) are implemented. The **Steam** version is not supported yet; see
+> [#1](https://github.com/Haddy18/nms-dsx-mod/issues/1).
 
 ## What it does
 
 | Input | Effect |
 |---|---|
-| Game trigger effects | DualSense adaptive triggers through DSX (`TriggerUpdate`, all six game modes: feedback, weapon, vibration, slope feedback, multiple position feedback and multiple position vibration) |
+| Game trigger effects | DualSense adaptive triggers through DSX (`TriggerUpdate`, all six game modes) |
 | Game rumble | haptics (rumble on a pad without haptics) |
 | Lightbar | blue when idle, orange with rumble or trigger activity, red flash on a strong hit |
 | Menus, pause, close | the helper drops the mod effects when the game closes |
 
-The colours and deadzone are in `NMSDualSense.ini`. The mod reads the file
-when the game starts.
-
-> **Store support:** this mod is only implemented for the **non-Steam**
-> versions of the game (GOG, Microsoft Store / Xbox app). The **Steam**
-> version is not supported yet; see
-> [#1](https://github.com/Haddy18/nms-dsx-mod/issues/1).
+The colours and deadzone are in `NMSDualSense.ini`. The adaptive trigger effects
+are the game's own: they appear when the game sets them (tools, vehicles,
+jetpack, and so on).
 
 ## Requirements
 
 - No Man's Sky on PC, non-Steam version (`Binaries\NMS.exe`), up to date.
-- A DualSense for haptics and adaptive triggers. A DualShock 4 has no
-  adaptive triggers and no haptics, so the mod sends rumble instead.
+- A DualSense for haptics and adaptive triggers. A DualShock 4 gets rumble
+  instead.
 - DSX 3.2 or newer, running.
 - In DSX: **Settings → Networking → Mod System** on (or **Incoming UDP** on,
-  which the helper uses as a fallback).
-- In DSX: the **PS4** profile for No Man's Sky. Do not use a PS5 profile: the
-  game does not see that virtual controller.
-- Steam Input not needed.
+  used as fallback), and the **PS4** profile for No Man's Sky. Do not use a
+  PS5 profile.
+- No Steam Input needed.
 
 ## Install
 
 1. Download `nms-dsx-0.1.0.zip` from the
    [releases page](https://github.com/Haddy18/nms-dsx-mod/releases).
-2. Copy these files into `...\No Man's Sky\Binaries\`:
-   - `XINPUT9_1_0.dll`
-   - `nms-dsx-helper.exe`
-   - `NMSDualSense.ini`
+2. Copy these files into `...\No Man's Sky\Binaries\`: `XINPUT9_1_0.dll`,
+   `nms-dsx-helper.exe`, `NMSDualSense.ini`.
 3. Start the game. There is no key to press and no menu to open.
 
 To remove the mod, delete the three files from `Binaries`. If a game update or
@@ -65,113 +59,57 @@ themselves instead of patching blindly.
   diagnostics.
 - DSX Settings → Networking live feed shows packets from `nms-dsx`.
 
+## If it does not work
+
+Check these in order. After each change, restart DSX and the game.
+
+1. **DSX Mod System.** In DSX open **Settings → Networking** and turn on **Mod
+   System** (and **Incoming UDP** as fallback). Turn on adaptive triggers,
+   lights and haptics/rumble. DSX must run before the game.
+2. **PS4 profile.** In DSX set the profile for No Man's Sky to **PS4** (or
+   **Xbox**). Do not use a **PS5** profile: the game does not see that virtual
+   controller.
+3. **Hide the real controller with HidHide.** Without it the game may see both
+   the real DualSense and the DSX virtual pad (double input, spinning camera,
+   or no effect). Install HidHide, open its Configuration Client, enable
+   **Device Hiding**, select the physical controller, and add DSX and
+   `NMS.exe` to the Applications tab. Reconnect the pad. Do this once for USB
+   and once for Bluetooth.
+4. **Disable Steam Input** if you launch the game from Steam or another
+   launcher: Properties → Controller → Disable Steam Input, and turn off Steam
+   controller support in **Steam → Settings → Controller** while testing.
+5. **Close other controller tools.** DS4Windows, reWASD, JoyShockMapper and
+   x360ce must not run together with DSX.
+6. **Test with a USB cable.** Use a data cable and check Windows sees the pad
+   in `joy.cpl`. Haptics need USB; some effects are limited over Bluetooth.
+7. **One controller.** Disconnect extra pads, wheels or joysticks, or select
+   your DualSense in DSX. The mod sends to controller index `0`.
+8. **Same elevation.** If the game runs as administrator, run DSX as
+   administrator too.
+9. **Let DSX own the pad.** `OwnOutput=1` in `NMSDualSense.ini` stops the game
+   writing its own HID rumble. Set `OwnOutput=0` while debugging.
+10. **Check the logs.** If DSX receives packets but the game has no effects,
+    the problem is the profile or the pad. If DSX receives nothing, the problem
+    is the install, the XInput proxy or the hooks (a game update can move the
+    prologues; the log says `hook skipped`).
+11. **A DualShock 4** has no adaptive triggers or haptics; the mod sends rumble
+    instead.
+
+To report a bug, open an issue with the **Bug report** template and send both
+logs from the same session as text files. Steps and full details are in
+[docs/reference.md](docs/reference.md).
+
 ## Settings
 
-`NMSDualSense.ini`, next to the DLL, holds every number. The mod reads it when
-the game starts, so close the game, edit the file, and start again. Delete the
-file, or a line, to use the built-in defaults. `0` is off, `1` is on.
+`NMSDualSense.ini` next to the DLL holds every number: `[General]`, `[Input]`,
+`[Lightbar]`, `[Rumble]` and `[Triggers]`. Close the game, edit, start again.
+See [docs/reference.md](docs/reference.md#settings).
 
-- `[General]`: `Enabled`, `UpdateHz` (10-50), `LogTelemetry`, `OwnOutput`
-  (stops the game writing its own HID rumble so DSX owns the pad).
-- `[Input]`: `PadType` (`auto`, `dualsense`, `ds4`) for the game's HID path,
-  and `Deadzone`.
-- `[Lightbar]`: `Enabled`, `Brightness`, `IdleColor`, `ActiveColor` (R,G,B),
-  `FullAt`, plus the event flash `HitColor`/`HitFrom`/`HitMs` (strong game
-  rumble: damage, crash) and the idle breathing `Pulse`/`PulseMs`.
-- `[Rumble]`: `Enabled`, `MasterPercent`.
-- `[Triggers]`: `Enabled` (game trigger effects to DSX).
+## Build and contributing
 
-## Build
-
-```bash
-./build.sh              # -> build/XINPUT9_1_0.dll and build/nms-dsx-helper.exe
-./package.sh 0.1.0      # -> dist/nms-dsx-0.1.0.zip
-```
-
-Needs MinGW-w64 (`x86_64-w64-mingw32-g++` and `x86_64-w64-mingw32-gcc`), for
-example: `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
-
-## How it works
-
-- `XINPUT9_1_0.dll` is a proxy placed in `Binaries`. NMS imports
-  `XINPUT9_1_0.dll`, and Windows loads the copy next to the executable before
-  System32. The proxy forwards `XInputGetState` and `XInputSetState` to the real
-  System32 DLL.
-- On the first XInput call the proxy opens the shared queue
-  `Local\NmsDsxQueue`, starts `nms-dsx-helper.exe` detached and installs the
-  inline hooks in `NMS.exe`. Each hook checks its 5-byte prologue first. On
-  another game build the hook is skipped and logged, never patched blindly.
-- The game's controller effect state holds the vibration, and for each side a
-  pointer to the trigger effect object and its strength scales. Steam's build
-  turns that state into trigger effect data; the mod applies the same
-  conversion rules and sends the result to DSX.
-- Trigger positions come from `XInputGetState` (DSX's virtual pad) and from the
-  pad's own HID reports. They drive the lightbar colour.
-- Packets go to the helper through shared memory because DSX ignores effect
-  packets sent from inside the game process. The helper sends `TriggerUpdate`,
-  `RGBUpdate`, `Haptics` (or `Rumble` on a pad without haptics) and
-  `ResetToUserSettings` through `\\.\pipe\DSX.Mod.v1`, or UDP as a fallback. It
-  sends a keep-alive every few seconds and drops the mod effects when the game
-  closes.
-
-## Notes
-
-- The game keeps the pad it exposes to the game as a virtual controller; the
-  mod only reads the game state and answers.
-- The adaptive trigger effects are the game's own: they appear when the game
-  sets them (tools, vehicles, jetpack, and so on). The mod does not invent
-  effects on trigger pressure.
-
-## Contributing
-
-Bug reports, fixes and support for other game builds are welcome. Open an issue
-before a larger change, so the approach stays in one line.
-
-### Report a bug or a mod that does not work
-
-Open an issue with the **Bug report** template. Send logs as text or files, not
-screenshots, and send both from the **same game session**:
-
-- `Binaries\nms-dsx.log` (in the game folder, next to `NMS.exe`)
-- `%LOCALAPPDATA%\nms-dsxhelper.log`
-
-Before you start:
-
-1. Close the game and delete both log files.
-2. In `NMSDualSense.ini` set `LogTelemetry=1` and `OwnOutput=0`.
-3. Start DSX (**Settings → Networking → Mod System** on, **PS4** profile, not
-   PS5), then the game.
-4. Play 2-3 minutes: use the multi-tool, a ship, a vehicle, take damage.
-5. Close the game and send both logs with the issue. Say the game version and
-   store (GOG, Xbox app, ...), mod version, DSX version, controller model and
-   what you already tried.
-
-The [Verify](#verify) section lists the lines a healthy session shows.
-
-### Build and test
-
-```bash
-./build.sh              # -> build/XINPUT9_1_0.dll and build/nms-dsx-helper.exe
-./package.sh 0.1.0      # -> dist/nms-dsx-0.1.0.zip (release and source)
-```
-
-Needs MinGW-w64 (`x86_64-w64-mingw32-g++` and `x86_64-w64-mingw32-gcc`), for
-example: `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
-
-There is no automated test suite: the only end-to-end check is a game session
-with DSX, the logs, and the DSX **Settings → Networking** live feed.
-
-### Pull requests
-
-- One change per pull request. Say what it changes and why.
-- Hooks in `main.cpp` check their 5-byte prologue before patching. Keep that
-  rule: on a new game build an unknown prologue must log and skip, never patch
-  blindly.
-- Play the change in game with DSX and send the logs from that session.
-- New tunables go in the `NMSDualSense.ini` comments, the built-in defaults and
-  the Settings section of this README.
-- Keep the code, comments and docs in English.
-- Contributions are MIT-licensed, like this project.
+Build and pull request rules are in
+[docs/reference.md](docs/reference.md#build). Bug reports and pull requests
+are welcome; keep the code, comments and docs in English.
 
 ## Credits
 
