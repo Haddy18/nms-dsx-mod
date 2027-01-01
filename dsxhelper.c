@@ -1,8 +1,9 @@
 /*
  * Sends the DSX packets that the NMS proxy writes into shared memory.
  *
- * Started by the proxy, runs while the game runs, exits when the proxy stops
- * touching the heartbeat (game closed) and drops the mod effects.
+ * Started by the proxy, runs while the game runs, exits when the game process
+ * ends or the proxy stops touching the heartbeat (game closed) and drops the
+ * mod effects.  A named mutex keeps a single helper alive.
  *
  * Transports, in this order:
  *   1. named pipe \\.\pipe\DSX.Mod.v1 (DSX Settings > Networking > Mod System)
@@ -26,6 +27,7 @@
 #define IO_TIMEOUT_MS 400
 #define FALLBACK_PORT 6969
 #define MOD_ID "nms-dsx"
+#define HELPER_MUTEX "Local\\NMSDsxHelper"
 
 static unsigned short read_port(void)
 {
@@ -231,6 +233,21 @@ static void log_reply(const char *tag, const char *reply)
 
 int main(void)
 {
+    HANDLE mutex = NULL;
+    for (int attempt = 0; attempt < 60 && !mutex; attempt++) {
+        HANDLE m = CreateMutexA(NULL, TRUE, HELPER_MUTEX);
+        if (!m)
+            break;
+        if (GetLastError() == ERROR_ALREADY_EXISTS) {
+            CloseHandle(m);
+            Sleep(50);
+        } else {
+            mutex = m;
+        }
+    }
+    if (!mutex)
+        return 0;
+
     char path[MAX_PATH];
     const char *base = getenv("LOCALAPPDATA");
     snprintf(path, sizeof(path), "%s\\nms-dsxhelper.log", base ? base : ".");
@@ -252,11 +269,23 @@ int main(void)
     }
     if (!queue) {
         log_line("no shared memory, exit");
+        if (mutex)
+            CloseHandle(mutex);
         return 1;
     }
     if (queue->magic != DSXQ_MAGIC) {
         log_line("shared memory magic mismatch (%ld), exit", (long)queue->magic);
+        if (mutex)
+            CloseHandle(mutex);
         return 1;
+    }
+
+    LONG game_pid = 0;
+    HANDLE game = NULL;
+    if (queue->pid > 0) {
+        game = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)queue->pid);
+        game_pid = queue->pid;
+        log_line("game pid %ld", game_pid);
     }
 
     unsigned short port = read_port();
@@ -295,6 +324,19 @@ int main(void)
     int sent = 0;
 
     for (;;) {
+        LONG pid = queue->pid;
+        if (pid != game_pid) {
+            if (game)
+                CloseHandle(game);
+            game_pid = pid;
+            game = (pid > 0) ? OpenProcess(SYNCHRONIZE, FALSE, (DWORD)pid) : NULL;
+            if (pid > 0)
+                log_line("game pid %ld", pid);
+        }
+        if (game && WaitForSingleObject(game, 0) == WAIT_OBJECT_0) {
+            log_line("game process exited");
+            break;
+        }
         if ((DWORD)GetTickCount() - (DWORD)queue->heartbeat > ALIVE_MS)
             break;
 
@@ -382,9 +424,13 @@ int main(void)
         closesocket(sock);
     }
     log_line("helper stop, %d packets", sent);
+    if (game)
+        CloseHandle(game);
     UnmapViewOfFile((LPCVOID)queue);
     CloseHandle(mapping);
     if (udp_ready)
         WSACleanup();
+    if (mutex)
+        CloseHandle(mutex);
     return 0;
 }

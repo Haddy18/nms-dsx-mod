@@ -41,7 +41,7 @@ jetpack, and so on).
 
 ## Install
 
-1. Download `nms-dsx-0.1.0.zip` from the
+1. Download `nms-dsx-0.1.1.zip` from the
    [releases page](https://github.com/Haddy18/nms-dsx-mod/releases).
 2. Copy these files into `...\No Man's Sky\Binaries\`: `XINPUT9_1_0.dll`,
    `nms-dsx-helper.exe`, `NMSDualSense.ini`.
